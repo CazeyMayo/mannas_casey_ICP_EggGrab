@@ -34,7 +34,7 @@ def collide_with_things(sprite, group, dir):
 #make player class with Sprite as super class
 class Player(Sprite):
     def __init__(self, game, x, y):
-        self.groups = game.all_sprites
+        self.groups = game.all_sprites, game.all_player
         Sprite.__init__(self, self.groups)
         self.game = game
         #this provides us with raster images for use in animation
@@ -60,6 +60,7 @@ class Player(Sprite):
         self.cofric = PLAYER_FRIC
         self.eggs = 0
         print('Player instance created:', x, y)
+        self.player_hidden = False
         self.load_images()
 
     #the player input    
@@ -130,6 +131,13 @@ class Player(Sprite):
                 self.cofric = -0.5
         else:
             self.cofric = -0.1
+
+        bush_hits = pg.sprite.spritecollide(self, self.game.all_bush, False)
+        if bush_hits:
+            if bush_hits[0]:
+                self.player_hidden = True
+        else:
+            self.player_hidden = False
         
         self.rect.center = self.pos
         # self.pos += self.vel * self.game.dt
@@ -247,9 +255,9 @@ class Bush(Sprite):
             # self.image = self.spritesheet.get_image(864, 0, TILESIZE, TILESIZE)
 
     def update(self):
-        bsuh_hits = pg.sprite.spritecollide(self, self.game.all_bush, False)
-        if bush_hits:
-            if bush_hits[0]:
+        player_hits = pg.sprite.spritecollide(self, self.game.all_player, False)
+        if player_hits:
+            if player_hits[0]:
                 self.image = self.spritesheet.get_image(896, 0, TILESIZE, TILESIZE)
         else:
             self.image = self.spritesheet.get_image(864, 0, TILESIZE, TILESIZE)
@@ -285,6 +293,7 @@ class Enemy(Sprite):
         self.groups = game.all_sprites, game.all_enemy
         Sprite.__init__(self, self.groups)
         self.game = game
+        # self.player = player
         #provides raster images for use in animation or otherwise
         self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
         self.image = pg.Surface((TILESIZE, TILESIZE))
@@ -343,16 +352,19 @@ class Enemy(Sprite):
         else:
             self.vel.x = 0
             self.vel.y = 0
+            self.acc = 0
             
 
 
     def update(self):
         self.animate()
-        #
-        #hits = pg.sprite.spritecollide(self, self.game.all_enemy, False)
-        #if hits:
+        if self.game.player.player_hidden == True:
+            self.follow(self.game.player, self.vel, False)
+            print('in bush ',self.vel, '****')
+        else:
+            self.follow(self.game.player, self.vel, True)
+            print('Out of bush', self.vel, '****')
 
-        self.follow(self.game.player, self.vel, True)
         self.pos += self.vel * self.speed * self.game.dt
         self.rect.center = self.pos
         #self.rect.center = self.hit_rect.center

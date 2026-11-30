@@ -64,6 +64,7 @@ class Game:
     def new(self):
         # instantiate things here
         self.load_data('level1.txt')
+        self.all_player = pg.sprite.Group()
         self.all_sprites = pg.sprite.Group()
         self.all_walls = pg.sprite.Group()
         self.all_enemy = pg.sprite.Group()
@@ -84,15 +85,16 @@ class Game:
                     Ice(self, col, row)
                 if tile == 'W':
                     Water(self, col, row)
-                if tile == 'B':
-                    Bush(self, col, row)
                 if tile == 'E':
                     Enemy(self, col, row)
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
                 if tile == 'P':
                     self.player = Player(self, col, row)
-        
+        for row, tiles in enumerate(self.map.data):
+            for col, tile in enumerate(tiles):
+                if tile == 'B':
+                    Bush(self, col, row)
 
     def run(self):
         while self.running:
