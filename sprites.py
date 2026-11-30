@@ -234,13 +234,31 @@ class Bush(Sprite):
             self.image.set_colorkey(BLACK)
             self.rect.x = x
             self.rect.y = y
+            self.vel = vec(0,0)
+            self.acc = vec(0,0)
+            self.pos = vec(x, y) * TILESIZE
+            self.hit_rect = object_hit_rect(Bush, x, y, TILESIZE, 0)
             self.vx, self.vy = 0,0
             self.x = x * TILESIZE
             self.y = y * TILESIZE
             self.game = game
             self.rect.x = self.x
             self.rect.y = self.y
+            # self.image = self.spritesheet.get_image(864, 0, TILESIZE, TILESIZE)
+
+    def update(self):
+        bsuh_hits = pg.sprite.spritecollide(self, self.game.all_bush, False)
+        if bush_hits:
+            if bush_hits[0]:
+                self.image = self.spritesheet.get_image(896, 0, TILESIZE, TILESIZE)
+        else:
             self.image = self.spritesheet.get_image(864, 0, TILESIZE, TILESIZE)
+
+        self.hit_rect.centerx = self.pos.x
+        collide_with_things(self, self.game.all_walls, 'x')
+        self.hit_rect.centery = self.pos.y
+        collide_with_things(self, self.game.all_walls, 'y')
+        self.rect.center = self.hit_rect.center
 
 #makes and egg sprite
 class Egg(Sprite):
