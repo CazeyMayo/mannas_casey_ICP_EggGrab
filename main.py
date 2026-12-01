@@ -73,6 +73,7 @@ class Game:
         self.all_ice = pg.sprite.Group()
         self.all_water = pg.sprite.Group()
         self.all_bush = pg.sprite.Group()
+        self.all_Kaboom = pg.sprite.Group()
         
         print(self.map.data)
         for row, tiles in enumerate(self.map.data):

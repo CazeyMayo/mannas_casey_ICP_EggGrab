@@ -3,6 +3,7 @@ from pygame.sprite import Sprite
 from settings import *
 from utils import *
 from os import path
+from math import *
 from random import randint
 
 vec = pg.math.Vector2
@@ -61,6 +62,7 @@ class Player(Sprite):
         self.eggs = 0
         print('Player instance created:', x, y)
         self.player_hidden = False
+        self.have_Kaboom = False
         self.load_images()
 
     #the player input    
@@ -77,11 +79,27 @@ class Player(Sprite):
         if self.vel.x != 0 and self.vel.y != 0:
             self.vel *= 0.7071
 
+    def bang_bang(self):
+        mpos = pg.mouse.get_pos()
+        print(mpos)
+        targetx = mpos[0]
+        targety = mpos[1]
+        dx = targetx - self.hit_rect.x
+        dy = targety - self.hit_rect.y
+        angle = atan2(dx, dy)
+        speed_x = 10 * sin(angle)
+        speed_y = 10 * cos(angle)
+
+        Kaboom(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, speed_x, speed_y)
+
     def jump(self):
         pass
 
     def load_images(self):
-        self.idle_frames = [self.spritesheet.get_image(0,0, TILESIZE,TILESIZE), self.spritesheet.get_image(32,0, TILESIZE,TILESIZE), self.spritesheet.get_image(64,0, TILESIZE,TILESIZE), self.spritesheet.get_image(96,0, TILESIZE,TILESIZE), self.spritesheet.get_image(128,0, TILESIZE,TILESIZE), self.spritesheet.get_image(160,0, TILESIZE,TILESIZE), self.spritesheet.get_image(192,0, TILESIZE,TILESIZE), self.spritesheet.get_image(224,0, TILESIZE,TILESIZE), self.spritesheet.get_image(256,0, TILESIZE,TILESIZE), self.spritesheet.get_image(288,0, TILESIZE,TILESIZE)]
+        if self.have_Kaboom == False:
+            self.idle_frames = [self.spritesheet.get_image(0,0, TILESIZE,TILESIZE), self.spritesheet.get_image(32,0, TILESIZE,TILESIZE), self.spritesheet.get_image(64,0, TILESIZE,TILESIZE), self.spritesheet.get_image(96,0, TILESIZE,TILESIZE), self.spritesheet.get_image(128,0, TILESIZE,TILESIZE), self.spritesheet.get_image(160,0, TILESIZE,TILESIZE), self.spritesheet.get_image(192,0, TILESIZE,TILESIZE), self.spritesheet.get_image(224,0, TILESIZE,TILESIZE), self.spritesheet.get_image(256,0, TILESIZE,TILESIZE), self.spritesheet.get_image(288,0, TILESIZE,TILESIZE)]
+        else:    
+            self.idle_frames = [self.spritesheet.get_image(928,0, TILESIZE,TILESIZE), self.spritesheet.get_image(960,0, TILESIZE,TILESIZE), self.spritesheet.get_image(992,0, TILESIZE,TILESIZE), self.spritesheet.get_image(1024,0, TILESIZE,TILESIZE), self.spritesheet.get_image(1056,0, TILESIZE,TILESIZE), self.spritesheet.get_image(1088,0, TILESIZE,TILESIZE), self.spritesheet.get_image(1120,0, TILESIZE,TILESIZE), self.spritesheet.get_image(1152,0, TILESIZE,TILESIZE), self.spritesheet.get_image(1184,0, TILESIZE,TILESIZE), self.spritesheet.get_image(1216,0, TILESIZE,TILESIZE)]
     
     #More animation
     def animate(self):
@@ -154,6 +172,22 @@ class Player(Sprite):
         self.hit_rect.centery = self.pos.y
         collide_with_things(self, self.game.all_walls, 'y')
         self.rect.center = self.hit_rect.center
+
+        class Kaboom(Sprite):
+            def __init__(self, game, x, y, w, h, sx, sy):
+                self.groups = game.all_sprites, game.all_Kaboom
+                Sprite.__init__(self, self.groups)
+                self.game = game
+                self.image = pg.Surface((w,h))
+                self.image.set_colorkey(BLACK)
+                self.rect = self.image.get_rect()
+                self.radius = TILESIZE/4
+                pg.draw.circle(self.image, YELLOW, self.rect.center, self.radius)
+                self.rect.x = x
+                self.rect.y = y
+                self.speed_x = sx
+                self.speed_y = sy
+                self.fired = False
 
 class Particle(Sprite):
     def __init__(self, game, x, y):
@@ -360,10 +394,8 @@ class Enemy(Sprite):
         self.animate()
         if self.game.player.player_hidden == True:
             self.follow(self.game.player, self.vel, False)
-            print('in bush ',self.vel, '****')
         else:
             self.follow(self.game.player, self.vel, True)
-            print('Out of bush', self.vel, '****')
 
         self.pos += self.vel * self.speed * self.game.dt
         self.rect.center = self.pos
