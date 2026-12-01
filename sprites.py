@@ -78,6 +78,9 @@ class Player(Sprite):
             self.acc.x = PLAYER_ACC
         if self.vel.x != 0 and self.vel.y != 0:
             self.vel *= 0.7071
+        if self.have_Kaboom == True:
+            if keys[pg.K_f]:
+                self.bang_bang()
 
     def bang_bang(self):
         mpos = pg.mouse.get_pos()
@@ -139,7 +142,6 @@ class Player(Sprite):
         if ice_hits:
             if ice_hits[0]:
                 self.cofric = -0.0001  
-                print('ice triggered')
         else:
             self.cofric = -0.1
 
@@ -175,7 +177,7 @@ class Player(Sprite):
 
         class Kaboom(Sprite):
             def __init__(self, game, x, y, w, h, sx, sy):
-                self.groups = game.all_sprites, game.all_Kaboom
+                self.groups = game.all_sprites, game.all_Kaboomx
                 Sprite.__init__(self, self.groups)
                 self.game = game
                 self.image = pg.Surface((w,h))
@@ -188,6 +190,12 @@ class Player(Sprite):
                 self.speed_x = sx
                 self.speed_y = sy
                 self.fired = False
+            def update(self):
+                self.rect.x += self.speed_x
+                self.rect.y += self.speed_y
+                if self.rect.y < 0 or self.rect.y > HEIGHT:
+                    self.kill()
+
 
 class Particle(Sprite):
     def __init__(self, game, x, y):
