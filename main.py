@@ -74,6 +74,8 @@ class Game:
         self.all_water = pg.sprite.Group()
         self.all_bush = pg.sprite.Group()
         self.all_Kaboom = pg.sprite.Group()
+        self.all_Kaboom_Entity = pg.sprite.Group()
+        self.all_Ammo = pg.sprite.Group()
         
         print(self.map.data)
         for row, tiles in enumerate(self.map.data):
@@ -86,6 +88,10 @@ class Game:
                     Ice(self, col, row)
                 if tile == 'W':
                     Water(self, col, row)
+                if tile == 'S':
+                    Kaboom_Entity(self, col, row)
+                if tile == 'A':
+                    Ammo(self, col, row)
                 if tile == 'E':
                     Enemy(self, col, row)
         for row, tiles in enumerate(self.map.data):

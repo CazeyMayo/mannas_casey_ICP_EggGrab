@@ -63,6 +63,7 @@ class Player(Sprite):
         print('Player instance created:', x, y)
         self.player_hidden = False
         self.have_Kaboom = False
+        self.ammo = 60
         self.load_images()
 
     #the player input    
@@ -79,31 +80,51 @@ class Player(Sprite):
         if self.vel.x != 0 and self.vel.y != 0:
             self.vel *= 0.7071
         if self.have_Kaboom == True:
-            if keys[pg.K_f]:
+            if [pg.K_f]:
                 self.bang_bang()
 
     def bang_bang(self):
-        mpos = pg.mouse.get_pos()
-        print(mpos)
-        targetx = mpos[0]
-        targety = mpos[1]
-        dx = targetx - self.hit_rect.x
-        dy = targety - self.hit_rect.y
-        angle = atan2(dx, dy)
-        speed_x = 10 * sin(angle)
-        speed_y = 10 * cos(angle)
+        if self.ammo > 0:
+            mpos = pg.mouse.get_pos()
+            # print(mpos)
+            targetx = mpos[0]
+            targety = mpos[1]
+            #making the Bullets spread out
+            if Kaboom_Cooldown == True:
+                for i in range(5):
+                    plus_minus = randint(1, 4)
+                    # y_plus_minus = randint(1, 4)
+                    x_angle = randint(9,27)
+                    y_angle = randint(0,27)
+                    dx = (targetx - self.hit_rect.x)
+                    dy = (targety - self.hit_rect.y)
+                    if plus_minus == 1:
+                        angle = atan2(dx - x_angle, dy - y_angle)
+                    elif plus_minus == 2:
+                        angle = atan2(dx + x_angle, dy - y_angle)
+                    elif plus_minus == 3:
+                        angle = atan2(dx + x_angle, dy + y_angle)
+                    else:
+                        angle = atan2(dx - x_angle, dy + y_angle)
+                    self.ammo -= 1
+                # angle = atan2(dx, dy)
+                    speed_x = 10 * sin(angle)
+                    speed_y = 10 * cos(angle)
+            
+                    Kaboom(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, speed_x, speed_y)
 
-        Kaboom(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, speed_x, speed_y)
+
+            # Kaboom(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, speed_x, speed_y)
 
     def jump(self):
         pass
 
     def load_images(self):
-        if self.have_Kaboom == False:
-            self.idle_frames = [self.spritesheet.get_image(0,0, TILESIZE,TILESIZE), self.spritesheet.get_image(32,0, TILESIZE,TILESIZE), self.spritesheet.get_image(64,0, TILESIZE,TILESIZE), self.spritesheet.get_image(96,0, TILESIZE,TILESIZE), self.spritesheet.get_image(128,0, TILESIZE,TILESIZE), self.spritesheet.get_image(160,0, TILESIZE,TILESIZE), self.spritesheet.get_image(192,0, TILESIZE,TILESIZE), self.spritesheet.get_image(224,0, TILESIZE,TILESIZE), self.spritesheet.get_image(256,0, TILESIZE,TILESIZE), self.spritesheet.get_image(288,0, TILESIZE,TILESIZE)]
-        else:    
+        if self.have_Kaboom == True:
             self.idle_frames = [self.spritesheet.get_image(928,0, TILESIZE,TILESIZE), self.spritesheet.get_image(960,0, TILESIZE,TILESIZE), self.spritesheet.get_image(992,0, TILESIZE,TILESIZE), self.spritesheet.get_image(1024,0, TILESIZE,TILESIZE), self.spritesheet.get_image(1056,0, TILESIZE,TILESIZE), self.spritesheet.get_image(1088,0, TILESIZE,TILESIZE), self.spritesheet.get_image(1120,0, TILESIZE,TILESIZE), self.spritesheet.get_image(1152,0, TILESIZE,TILESIZE), self.spritesheet.get_image(1184,0, TILESIZE,TILESIZE), self.spritesheet.get_image(1216,0, TILESIZE,TILESIZE)]
-    
+        else:    
+            self.idle_frames = [self.spritesheet.get_image(0,0, TILESIZE,TILESIZE), self.spritesheet.get_image(32,0, TILESIZE,TILESIZE), self.spritesheet.get_image(64,0, TILESIZE,TILESIZE), self.spritesheet.get_image(96,0, TILESIZE,TILESIZE), self.spritesheet.get_image(128,0, TILESIZE,TILESIZE), self.spritesheet.get_image(160,0, TILESIZE,TILESIZE), self.spritesheet.get_image(192,0, TILESIZE,TILESIZE), self.spritesheet.get_image(224,0, TILESIZE,TILESIZE), self.spritesheet.get_image(256,0, TILESIZE,TILESIZE), self.spritesheet.get_image(288,0, TILESIZE,TILESIZE)]
+
     #More animation
     def animate(self):
         now = pg.time.get_ticks()
@@ -158,6 +179,20 @@ class Player(Sprite):
                 self.player_hidden = True
         else:
             self.player_hidden = False
+
+        Kaboom_Entity_hits = pg.sprite.spritecollide(self, self.game.all_Kaboom_Entity, True)
+        if Kaboom_Entity_hits:
+            if Kaboom_Entity_hits[0]:
+                self.have_Kaboom = True
+            else:
+                self.have_Kaboom = False
+
+        Ammo_hits = pg.sprite.spritecollide(self, self.game.all_Ammo, True)
+        if Ammo_hits:
+            if Ammo_hits[0]:
+                self.ammo += 6
+            else:
+                self.ammo += 6
         
         self.rect.center = self.pos
         # self.pos += self.vel * self.game.dt
@@ -175,27 +210,63 @@ class Player(Sprite):
         collide_with_things(self, self.game.all_walls, 'y')
         self.rect.center = self.hit_rect.center
 
-        class Kaboom(Sprite):
-            def __init__(self, game, x, y, w, h, sx, sy):
-                self.groups = game.all_sprites, game.all_Kaboomx
-                Sprite.__init__(self, self.groups)
-                self.game = game
-                self.image = pg.Surface((w,h))
-                self.image.set_colorkey(BLACK)
-                self.rect = self.image.get_rect()
-                self.radius = TILESIZE/4
-                pg.draw.circle(self.image, YELLOW, self.rect.center, self.radius)
-                self.rect.x = x
-                self.rect.y = y
-                self.speed_x = sx
-                self.speed_y = sy
-                self.fired = False
-            def update(self):
-                self.rect.x += self.speed_x
-                self.rect.y += self.speed_y
-                if self.rect.y < 0 or self.rect.y > HEIGHT:
-                    self.kill()
+class Kaboom(Sprite):
+    def __init__(self, game, x, y, w, h, sx, sy):
+        self.groups = game.all_sprites, game.all_Kaboom
+        Sprite.__init__(self, self.groups)
+        self.game = game
+        self.image = pg.Surface((w,h))
+        self.image.set_colorkey(BLACK)
+        self.rect = self.image.get_rect()
+        self.radius = TILESIZE/4
+        pg.draw.circle(self.image, YELLOW, self.rect.center, self.radius)
+        self.rect.x = x
+        self.rect.y = y
+        self.speed_x = sx
+        self.speed_y = sy
+        self.fired = False
+    def update(self):
+        self.rect.x += self.speed_x
+        self.rect.y += self.speed_y
+        if self.rect.y < 0 or self.rect.y > HEIGHT:
+            self.kill()
 
+class Kaboom_Entity(Sprite):
+    def __init__(self, game, x, y):
+            self.groups = game.all_sprites, game.all_Kaboom_Entity
+            Sprite.__init__(self, self.groups)
+            self.game = game
+            self.image = pg.Surface((TILESIZE, TILESIZE))
+            self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
+            self.hit_rect = object_hit_rect(Kaboom_Entity, x, y, TILESIZE, 0)
+            self.image = self.spritesheet.get_image(1248, 0, TILESIZE, TILESIZE)
+            self.rect = self.image.get_rect()
+            self.rect.x = x
+            self.rect.y = y
+            self.vx, self.vy = 0,0
+            self.x = x * TILESIZE
+            self.y = y * TILESIZE
+            self.game = game
+            self.rect.x = self.x
+            self.rect.y = self.y
+
+class Ammo(Sprite):
+    def __init__(self, game, x, y):
+            self.groups = game.all_sprites, game.all_Ammo
+            Sprite.__init__(self, self.groups)
+            self.game = game
+            self.image = pg.Surface((TILESIZE, TILESIZE))
+            self.spritesheet = Spritesheet(path.join(self.game.img_dir, "sprite_sheet.png"))
+            self.image = self.spritesheet.get_image(1280, 0, TILESIZE, TILESIZE)
+            self.rect = self.image.get_rect()
+            self.rect.x = x
+            self.rect.y = y
+            self.vx, self.vy = 0,0
+            self.x = x * TILESIZE
+            self.y = y * TILESIZE
+            self.game = game
+            self.rect.x = self.x
+            self.rect.y = self.y
 
 class Particle(Sprite):
     def __init__(self, game, x, y):
