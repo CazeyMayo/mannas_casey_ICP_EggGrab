@@ -63,8 +63,9 @@ class Player(Sprite):
         print('Player instance created:', x, y)
         self.player_hidden = False
         self.have_Kaboom = False
-        self.ammo = 60
+        self.ammo = 600
         self.load_images()
+        self.opening_screen_open: = False
 
     #the player input    
     def get_keys(self):
@@ -80,8 +81,11 @@ class Player(Sprite):
         if self.vel.x != 0 and self.vel.y != 0:
             self.vel *= 0.7071
         if self.have_Kaboom == True:
-            if [pg.K_f]:
+            if keys[pg.K_f]:
                 self.bang_bang()
+        
+
+
 
     def bang_bang(self):
         if self.ammo > 0:
@@ -90,28 +94,28 @@ class Player(Sprite):
             targetx = mpos[0]
             targety = mpos[1]
             #making the Bullets spread out
-            if Kaboom_Cooldown == True:
-                for i in range(5):
-                    plus_minus = randint(1, 4)
-                    # y_plus_minus = randint(1, 4)
-                    x_angle = randint(9,27)
-                    y_angle = randint(0,27)
-                    dx = (targetx - self.hit_rect.x)
-                    dy = (targety - self.hit_rect.y)
-                    if plus_minus == 1:
-                        angle = atan2(dx - x_angle, dy - y_angle)
-                    elif plus_minus == 2:
-                        angle = atan2(dx + x_angle, dy - y_angle)
-                    elif plus_minus == 3:
-                        angle = atan2(dx + x_angle, dy + y_angle)
-                    else:
-                        angle = atan2(dx - x_angle, dy + y_angle)
-                    self.ammo -= 1
-                # angle = atan2(dx, dy)
-                    speed_x = 10 * sin(angle)
-                    speed_y = 10 * cos(angle)
+            # if Kaboom_Cooldown == True:
+            for i in range(5):
+                plus_minus = randint(1, 4)
+                # y_plus_minus = randint(1, 4)
+                x_angle = randint(9,27)
+                y_angle = randint(0,27)
+                dx = (targetx - self.hit_rect.x)
+                dy = (targety - self.hit_rect.y)
+                if plus_minus == 1:
+                    angle = atan2(dx - x_angle, dy - y_angle)
+                elif plus_minus == 2:
+                    angle = atan2(dx + x_angle, dy - y_angle)
+                elif plus_minus == 3:
+                    angle = atan2(dx + x_angle, dy + y_angle)
+                else:
+                    angle = atan2(dx - x_angle, dy + y_angle)
+                self.ammo -= 1
+            # angle = atan2(dx, dy)
+                speed_x = 10 * sin(angle)
+                speed_y = 10 * cos(angle)
             
-                    Kaboom(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, speed_x, speed_y)
+            Kaboom(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, speed_x, speed_y)
 
 
             # Kaboom(self.game, self.pos.x, self.pos.y, TILESIZE/4, TILESIZE/4, speed_x, speed_y)
@@ -184,15 +188,15 @@ class Player(Sprite):
         if Kaboom_Entity_hits:
             if Kaboom_Entity_hits[0]:
                 self.have_Kaboom = True
-            else:
-                self.have_Kaboom = False
+            # else:
+            #     self.have_Kaboom = False
 
         Ammo_hits = pg.sprite.spritecollide(self, self.game.all_Ammo, True)
         if Ammo_hits:
             if Ammo_hits[0]:
                 self.ammo += 6
             else:
-                self.ammo += 6
+                self.ammo += 0
         
         self.rect.center = self.pos
         # self.pos += self.vel * self.game.dt
@@ -209,6 +213,23 @@ class Player(Sprite):
         self.hit_rect.centery = self.pos.y
         collide_with_things(self, self.game.all_walls, 'y')
         self.rect.center = self.hit_rect.center
+class Opening_Screen(Sprite):
+    def __init__(self, game, x, y):
+        self.group = game.all_sprites, game.all_opening
+        Sprite.__init__(self, self.groups)
+        self.image.set_colorkey(BLACK)
+        self.image = pg.Surface((TILESIZE, TILESIZE))
+        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "opening_image.png"))
+        self.image = self.spritesheet.get_image(0, 0, TILESIZE, TILESIZE)
+        self.rect = self.image.get_rect()
+        self.rect.x = x
+        self.rect.y = y
+        self.vx, self.vy = 0,0
+        self.x = x * TILESIZE
+        self.y = y * TILESIZE
+        self.game = game
+        self.rect.x = self.x
+        self.rect.y = self.y
 
 class Kaboom(Sprite):
     def __init__(self, game, x, y, w, h, sx, sy):
@@ -298,7 +319,7 @@ class Wall(Sprite):
             self.groups = game.all_sprites, game.all_walls
             Sprite.__init__(self, self.groups)
             self.image = pg.Surface((TILESIZE, TILESIZE))
-            self.image.fill(GREEN)
+            self.image.fill(GUNMETAL_GRAY)
             self.rect = self.image.get_rect()
             self.rect.x = x
             self.rect.y = y

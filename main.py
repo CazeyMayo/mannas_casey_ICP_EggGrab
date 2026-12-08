@@ -64,6 +64,7 @@ class Game:
     def new(self):
         # instantiate things here
         self.load_data('level1.txt')
+        self.all_opening = pg.sprite.Group()
         self.all_player = pg.sprite.Group()
         self.all_sprites = pg.sprite.Group()
         self.all_walls = pg.sprite.Group()
@@ -122,6 +123,9 @@ class Game:
                 if self.playing:
                     self.playing = False
                 self.running = False
+            if event.type == pg.K_ESCAPE:
+                if self.player.opening_screen_open == False:
+                    Opening_Screen
 
     # this block of code handles processing of changes based on input
     def update(self):
@@ -145,7 +149,7 @@ class Game:
         self.screen.blit(text_surface, text_rect)
 
     def draw(self):
-        self.screen.fill(BLUE)
+        self.screen.fill(BROWN)
         self.all_sprites.draw(self.screen)
         self.draw_text("Frames per second: " + str(floor(1/self.dt) ), 24, ORANGE, WIDTH/2, HEIGHT/4)
         self.draw_text(f"Eggs grabbed: {self.player.eggs}", 24, ORANGE, WIDTH/2, HEIGHT/3)
