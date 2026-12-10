@@ -65,7 +65,7 @@ class Player(Sprite):
         self.have_Kaboom = False
         self.ammo = 600
         self.load_images()
-        self.opening_screen_open: = False
+    
 
     #the player input    
     def get_keys(self):
@@ -213,23 +213,24 @@ class Player(Sprite):
         self.hit_rect.centery = self.pos.y
         collide_with_things(self, self.game.all_walls, 'y')
         self.rect.center = self.hit_rect.center
-class Opening_Screen(Sprite):
-    def __init__(self, game, x, y):
-        self.group = game.all_sprites, game.all_opening
-        Sprite.__init__(self, self.groups)
-        self.image.set_colorkey(BLACK)
-        self.image = pg.Surface((TILESIZE, TILESIZE))
-        self.spritesheet = Spritesheet(path.join(self.game.img_dir, "opening_image.png"))
-        self.image = self.spritesheet.get_image(0, 0, TILESIZE, TILESIZE)
-        self.rect = self.image.get_rect()
-        self.rect.x = x
-        self.rect.y = y
-        self.vx, self.vy = 0,0
-        self.x = x * TILESIZE
-        self.y = y * TILESIZE
-        self.game = game
-        self.rect.x = self.x
-        self.rect.y = self.y
+
+# class Opening_Screen(Sprite):
+#     def __init__(self, game, x, y):
+#         self.group = game.all_sprites, game.all_opening
+#         Sprite.__init__(self, self.groups)
+#         self.image.set_colorkey(BLACK)
+#         self.image = pg.Surface((TILESIZE, TILESIZE))
+#         self.spritesheet = Spritesheet(path.join(self.game.img_dir, "opening_image.png"))
+#         self.image = self.spritesheet.get_image(0, 0, TILESIZE, TILESIZE)
+#         self.rect = self.image.get_rect()
+#         self.rect.x = x
+#         self.rect.y = y
+#         self.vx, self.vy = 0,0
+#         self.x = x * TILESIZE
+#         self.y = y * TILESIZE
+#         self.game = game
+#         self.rect.x = self.x
+#         self.rect.y = self.y
 
 class Kaboom(Sprite):
     def __init__(self, game, x, y, w, h, sx, sy):

@@ -33,6 +33,7 @@ class Game:
         self.clock = pg.time.Clock()
         self.running = True
         self.playing = True
+        
         self.ms = 0
         self.seconds = 0
         self.score = 0
@@ -124,8 +125,11 @@ class Game:
                     self.playing = False
                 self.running = False
             if event.type == pg.K_ESCAPE:
-                if self.player.opening_screen_open == False:
-                    Opening_Screen
+                if self.running == True:
+                    
+                #     self.running = False
+                # if self.running == False:
+                #     self.running = True
 
     # this block of code handles processing of changes based on input
     def update(self):
@@ -136,7 +140,7 @@ class Game:
             self.highscore = self.highscore
         self.ms += 1
         self.seconds = self.ms/30
-        self.time = round(self.seconds, 2)
+        self.time = round(self.seconds)
     
     # draw text on screen anywhere 
     def draw_text(self, text, size, color, x, y):
