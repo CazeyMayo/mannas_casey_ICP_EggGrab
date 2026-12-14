@@ -45,7 +45,8 @@ class Game:
         self.img_dir = path.join(self.game_dir, 'images')
         ######################### sound handling ########################
         self.snd_dir = path.join(self.game_dir, 'sounds')
-        #self.pickup_snd = pg.mixer.Sound(path.join(self.snd_dir, "egg_pickup.mp3"))
+        self.pickup_snd = pg.mixer.Sound(path.join(self.snd_dir, "egg_pickup.mp3"))
+        self.roar_snd = pg.mixer.Sound(path.join(self.snd_dir, "shreks_roar.mp3"))
         self.map = Map(path.join(self.game_dir, map))
 
         try:
@@ -106,12 +107,14 @@ class Game:
                     Bush(self, col, row)
 
     def run(self):
-        while self.running:
+        self.playing == True
+        while self.playing:
             # sets the delta time property and runs the tick function at FPS/1000
             self.dt = self.clock.tick(FPS) / 1000
             self.events() # this gets player input
             self.update() # this updates the game
             self.draw() # this draws sprites
+
 
     def events(self):
         for event in pg.event.get():
@@ -124,12 +127,12 @@ class Game:
                 if self.playing:
                     self.playing = False
                 self.running = False
-            if event.type == pg.K_ESCAPE:
-                if self.running == True:
-                    
-                #     self.running = False
-                # if self.running == False:
-                #     self.running = True
+                if event.type == pg.KEYDOWN:
+                    if event.key == pg.K_ESCAPE:
+                        print('getting key once')
+                        print(self.player.eggs)
+                        g.playing = False
+                
 
     # this block of code handles processing of changes based on input
     def update(self):
@@ -155,17 +158,51 @@ class Game:
     def draw(self):
         self.screen.fill(BROWN)
         self.all_sprites.draw(self.screen)
+        draw_health_bar(self.screen, 32, 32, self.player.health)
         self.draw_text("Frames per second: " + str(floor(1/self.dt) ), 24, ORANGE, WIDTH/2, HEIGHT/4)
         self.draw_text(f"Eggs grabbed: {self.player.eggs}", 24, ORANGE, WIDTH/2, HEIGHT/3)
         self.draw_text(f"Time: {self.time}", 24, ORANGE, WIDTH/2, HEIGHT/2)
 
         pg.display.flip()
 
+    def show_start_screen(self):
+        # add music for start screen here...
+        self.screen.fill(BLACK)
+        self.draw_text("WASD To Move, F To Shoot (Be Carefull Tt Goes Quick)\n\n          Any Key To Play",  48, WHITE, WIDTH/2, HEIGHT/2)
+        pg.display.flip()
+        self.wait_for_key()
+
+    def show_go_screen(self):
+        # pg.mixer.init
+        self.screen.fill(BLACK)
+        self.draw_text("GAME OVER", 100, RED, WIDTH / 2, HEIGHT / 2)
+        self.draw_text("Press Restart To Play Again", 75, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
+        pg.display.flip()
+        self.wait_for_key()
+
+    def wait_for_key(self):
+        pg.event.wait()
+        waiting = True
+        while waiting:
+            self.clock.tick(FPS)
+            for event in pg.event.get():
+                if event.type == pg.QUIT:
+                    waiting = False
+                    self.quit()
+                if event.type == pg.KEYUP:
+                    waiting = False
+
+
+    def quit(self):
+        pg.quit()
+        # sys.exit()
+
 if __name__ == "__main__":
     g = Game()
 
-while g.running:
+g.show_start_screen()
+
+while True:
     g.new()
     g.run()
-
-pg.quit()
+    g.show_go_screen()

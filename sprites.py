@@ -45,8 +45,7 @@ class Player(Sprite):
         self.image.set_colorkey(BLACK)
         self.rect = self.image.get_rect()
         self.hit_rect = PLAYER_HIT_RECT
-        # self.rect.x = x
-        # self.rect.y = y
+        self.health = 100
         #Player motion
         self.vel = vec(0,0)
         self.acc = vec(0,0)
@@ -80,9 +79,13 @@ class Player(Sprite):
             self.acc.x = PLAYER_ACC
         if self.vel.x != 0 and self.vel.y != 0:
             self.vel *= 0.7071
+        if keys[pg.K_r]:
+            self.game.roar_snd.play()
         if self.have_Kaboom == True:
             if keys[pg.K_f]:
                 self.bang_bang()
+
+      
         
 
 
@@ -194,43 +197,30 @@ class Player(Sprite):
         Ammo_hits = pg.sprite.spritecollide(self, self.game.all_Ammo, True)
         if Ammo_hits:
             if Ammo_hits[0]:
-                self.ammo += 6
-            else:
-                self.ammo += 0
+                self.ammo += 60
+            # else:
+            #     self.ammo += 0
         
         self.rect.center = self.pos
         # self.pos += self.vel * self.game.dt
         # self.pos += self.vel * self.game.dt + 0.5 * self.acc * (self.game.dt ** 2)
-        hits = pg.sprite.spritecollide(self, self.game.all_eggs, True)
-        if hits:
+        egg_hits = pg.sprite.spritecollide(self, self.game.all_eggs, True)
+        if egg_hits:
             self.eggs += 1
             print('You have', self.eggs,' eggs.')
-            #self.game.pickup_snd.play()
+            self.game.pickup_snd.play()
             for i in range(100):
-                Particle(self.game, hits[0].rect.x, hits[0].rect.y)
+                Particle(self.game, egg_hits[0].rect.x, egg_hits[0].rect.y)
+        
+        enemy_hits = pg.sprite.spritecollide(self, self.game.all_enemy, False)
+        if enemy_hits:
+            self.health -= 0.25
         self.hit_rect.centerx = self.pos.x
         collide_with_things(self, self.game.all_walls, 'x')
         self.hit_rect.centery = self.pos.y
         collide_with_things(self, self.game.all_walls, 'y')
         self.rect.center = self.hit_rect.center
 
-# class Opening_Screen(Sprite):
-#     def __init__(self, game, x, y):
-#         self.group = game.all_sprites, game.all_opening
-#         Sprite.__init__(self, self.groups)
-#         self.image.set_colorkey(BLACK)
-#         self.image = pg.Surface((TILESIZE, TILESIZE))
-#         self.spritesheet = Spritesheet(path.join(self.game.img_dir, "opening_image.png"))
-#         self.image = self.spritesheet.get_image(0, 0, TILESIZE, TILESIZE)
-#         self.rect = self.image.get_rect()
-#         self.rect.x = x
-#         self.rect.y = y
-#         self.vx, self.vy = 0,0
-#         self.x = x * TILESIZE
-#         self.y = y * TILESIZE
-#         self.game = game
-#         self.rect.x = self.x
-#         self.rect.y = self.y
 
 class Kaboom(Sprite):
     def __init__(self, game, x, y, w, h, sx, sy):
@@ -437,7 +427,7 @@ class Enemy(Sprite):
         self.rect = self.image.get_rect()
         self.rect.x = x
         self.rect.y = y
-        self.speed = 75
+        self.speed = 50
         self.vel = vec(0,0)
         self.pos = vec(x,y) * TILESIZE
         self.hit_rect = object_hit_rect(Enemy, x, y, TILESIZE, -20)
