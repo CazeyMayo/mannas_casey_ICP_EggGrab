@@ -91,13 +91,13 @@ class Player(Sprite):
 
 
     def bang_bang(self):
-        if self.ammo > 0:
+        #if self.ammo > 0:
+        if True:
             mpos = pg.mouse.get_pos()
             # print(mpos)
             targetx = mpos[0]
             targety = mpos[1]
             #making the Bullets spread out
-            # if Kaboom_Cooldown == True:
             for i in range(5):
                 plus_minus = randint(1, 4)
                 # y_plus_minus = randint(1, 4)
@@ -112,9 +112,9 @@ class Player(Sprite):
                 elif plus_minus == 3:
                     angle = atan2(dx + x_angle, dy + y_angle)
                 else:
-                    angle = atan2(dx - x_angle, dy + y_angle)
+                     angle = atan2(dx - x_angle, dy + y_angle)
                 self.ammo -= 1
-            # angle = atan2(dx, dy)
+                # angle = atan2(dx, dy)
                 speed_x = 10 * sin(angle)
                 speed_y = 10 * cos(angle)
             
@@ -438,6 +438,7 @@ class Enemy(Sprite):
         # accounts for states of the player
         self.jumping = False
         self.moving = False
+        self.is_frozen = False
         self.load_images()
 
     def load_images(self):

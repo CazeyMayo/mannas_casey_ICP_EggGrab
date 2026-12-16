@@ -27,7 +27,10 @@ from utils import *
 class Game:
     def __init__(self):
         pg.init()
-        pg.mixer.init()
+        try:
+            pg.mixer.init()
+        except:
+            print('func didnt run')
         self.screen = pg.display.set_mode((WIDTH, HEIGHT))
         print('game class initialized')
         self.clock = pg.time.Clock()
@@ -38,6 +41,7 @@ class Game:
         self.seconds = 0
         self.score = 0
         self.highscore = 0
+        self.longest_time = 0
 
     def load_data(self, map):
         self.game_dir = path.dirname(__file__)
@@ -45,6 +49,7 @@ class Game:
         self.img_dir = path.join(self.game_dir, 'images')
         ######################### sound handling ########################
         self.snd_dir = path.join(self.game_dir, 'sounds')
+        self.backtrack_snd = pg.mixer.Sound(path.join(self.snd_dir, "Game_audio.mp3"))
         self.pickup_snd = pg.mixer.Sound(path.join(self.snd_dir, "egg_pickup.mp3"))
         self.roar_snd = pg.mixer.Sound(path.join(self.snd_dir, "shreks_roar.mp3"))
         self.map = Map(path.join(self.game_dir, map))
@@ -60,6 +65,7 @@ class Game:
             try:
                 self.highscore = int(f.read())
                 print('High score set')
+                
             except:
                 self.highscore = 0
 
@@ -81,6 +87,7 @@ class Game:
         self.all_Ammo = pg.sprite.Group()
         
         print(self.map.data)
+        #makes all the things from the tilemap apear on screen
         for row, tiles in enumerate(self.map.data):
             for col, tile in enumerate(tiles):
                 if tile == '1':
@@ -106,6 +113,9 @@ class Game:
                 if tile == 'B':
                     Bush(self, col, row)
 
+        pg.mixer.music.load(path.join(self.snd_dir, "Game_audio.mp3"))
+        pg.mixer.music.play(loops=-1)
+
     def run(self):
         self.playing == True
         while self.playing:
@@ -119,14 +129,26 @@ class Game:
     def events(self):
         for event in pg.event.get():
             if event.type == pg.QUIT:
+                #puts highscores and longest time in a txt file
                 with open(path.join(self.game_dir, self.game_save_file), 'w') as f:
                     f.write(str(self.score))
                 if self.score > self.highscore:
                     with open(path.join(self.game_dir, self.game_save_file), 'w') as f:
                         f.write(str(self.score))
+                with open(path.join(self.game_dir, self.game_save_file), 'w') as f:
+                    f.write(str(self.time))
+                if self.time > self.longest_time:
+                    with open(path.join(self.game_dir, self.game_save_file), 'w') as f:
+                        f.write(str(self.time))
+
+                #checks states of the game
                 if self.playing:
                     self.playing = False
                 self.running = False
+            if self.player.health < 0.25:
+                g.playing = False
+
+                #pause menu
                 if event.type == pg.KEYDOWN:
                     if event.key == pg.K_ESCAPE:
                         print('getting key once')
@@ -142,7 +164,7 @@ class Game:
         if self.score > self.highscore:
             self.highscore = self.highscore
         self.ms += 1
-        self.seconds = self.ms/30
+        self.seconds = self.ms/60
         self.time = round(self.seconds)
     
     # draw text on screen anywhere 
@@ -156,24 +178,28 @@ class Game:
         self.screen.blit(text_surface, text_rect)
 
     def draw(self):
+        #draws the screen
         self.screen.fill(BROWN)
         self.all_sprites.draw(self.screen)
         draw_health_bar(self.screen, 32, 32, self.player.health)
         self.draw_text("Frames per second: " + str(floor(1/self.dt) ), 24, ORANGE, WIDTH/2, HEIGHT/4)
         self.draw_text(f"Eggs grabbed: {self.player.eggs}", 24, ORANGE, WIDTH/2, HEIGHT/3)
-        self.draw_text(f"Time: {self.time}", 24, ORANGE, WIDTH/2, HEIGHT/2)
+        self.draw_text(f"Time: {self.time} seconds", 24, ORANGE, WIDTH/2, HEIGHT/2)
 
         pg.display.flip()
 
     def show_start_screen(self):
-        # add music for start screen here...
+        # make the start screen
+        pg.mixer.init()
         self.screen.fill(BLACK)
         self.draw_text("WASD To Move, F To Shoot (Be Carefull Tt Goes Quick)\n\n          Any Key To Play",  48, WHITE, WIDTH/2, HEIGHT/2)
+        self.draw_text("Shooting is just something fun to do\n it doesn't have any effect on the game",  48, WHITE, WIDTH/2, 100)
         pg.display.flip()
         self.wait_for_key()
 
     def show_go_screen(self):
-        # pg.mixer.init
+        #death screen  
+        pg.mixer.init
         self.screen.fill(BLACK)
         self.draw_text("GAME OVER", 100, RED, WIDTH / 2, HEIGHT / 2)
         self.draw_text("Press Restart To Play Again", 75, WHITE, WIDTH / 2, HEIGHT * 3 / 4)
@@ -181,6 +207,7 @@ class Game:
         self.wait_for_key()
 
     def wait_for_key(self):
+        #waiting for the keys
         pg.event.wait()
         waiting = True
         while waiting:
@@ -195,7 +222,6 @@ class Game:
 
     def quit(self):
         pg.quit()
-        # sys.exit()
 
 if __name__ == "__main__":
     g = Game()

@@ -68,3 +68,4 @@ class Kaboom_Cooldown:
             return True
         else:
             return False
+
